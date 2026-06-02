@@ -1,7 +1,7 @@
 {
   "name": "source-check",
-  "version": "1.0.0",
-  "description": "Audit a document for source-attribution problems — publisher mis-attribution, content mismatch, scope overshoot, single-source amplification, missing attestation. WebFetches every primary URL. Built-in tier defaults for legal / academic / journalism / government domains. No config, no setup, install-and-go.",
+  "version": "1.1.0",
+  "description": "Audit a document for source-attribution problems — publisher mis-attribution, content mismatch, scope overshoot, single-source amplification, missing attestation. WebFetches every primary URL and WebSearch-backfills dead ones. Updatable tier table for legal / academic / journalism / government domains. No config, no setup, install-and-go.",
   "author": {
     "name": "Lingchen Yu"
   }
