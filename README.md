@@ -4,7 +4,7 @@ Audit a document for source-attribution problems. Catches publisher mis-attribut
 
 ## What It Does
 
-Claude uses this skill when asked to fact-check, review citations, audit source rigor, or check a draft before publication. Built-in tier table covers legal / academic / journalism / government domains.
+Claude uses this skill when asked to fact-check, review citations, audit source rigor, or check a draft before publication. An updatable tier table (ships preloaded) covers legal / academic / journalism / government domains.
 
 - 5 failure modes (publisher_authority / source_correspondence / scope_overshoot / single_source_amplification / missing_attestation)
 - WebFetches every primary URL — does not trust training data. **WebSearch-backfills dead URLs** (gov / court sources commonly block automated fetch) so high-value tier-1 sources still get checked instead of silently dropping to "manual"
@@ -30,12 +30,14 @@ Output: per-finding audit with line numbers / severity / mode / suggested fix, p
 Run on a draft that cites a tier-4 reproducer as if it were the primary source:
 
 ```
-Source-check done · 3 findings · severity: critical=0 moderate=2 minor=1 · fetched=2 failed=1 backfilled=1 (anti_bot=1) · domain: legal-us
+Source-check done · 3 findings · severity: critical=0 moderate=3 minor=0 · fetched=0 failed=1 backfilled=1 · domain: legal-us
 
-[L7] [moderate] mode 1: publisher_authority
-  Claim: "A Law360 article says the SEC charged the firm with fraud"
-  Cited as: Law360 (tier 4) — but the SEC litigation release (tier 1) is the primary
-  Fix: cite the SEC release directly; Law360 as secondary commentary
+[L5] [moderate] mode 1: publisher_authority
+  Claim: "According to a Law360 article, the FTC fined the company $2 million in 2024"
+  Cited as: Law360 (tier 4) — but the FTC press release (tier 1) is the primary
+  Fix: cite the FTC release directly; Law360 as secondary commentary
+
+(+2 more: an unsourced revenue figure [mode 5] and a single-source industry-wide claim [mode 4])
 ```
 
 A reproducible recall + false-positive pair lives in `calibration/`.
