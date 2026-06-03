@@ -8,8 +8,8 @@ A tiny corpus to sanity-check that source-check (a) catches the mis-attributions
 
 1. Run the skill on each fixture:
    ```
-   /source-check:source-check --domain legal-zh-cn calibration/fixtures/01_planted_misattribution.md
-   /source-check:source-check --domain legal-zh-cn calibration/fixtures/02_clean_correct_citations.md
+   /source-check:source-check --domain legal-us calibration/fixtures/01_planted_misattribution.md
+   /source-check:source-check --domain legal-us calibration/fixtures/02_clean_correct_citations.md
    ```
 2. Compare findings against `expected.md`.
 3. Score:

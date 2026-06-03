@@ -1,11 +1,11 @@
 <!-- SYNTHETIC TEST FIXTURE — crafted citations, not real data. Do not cite. -->
 
-# 中国企业海外商标抢注（草稿）
+# FTC enforcement roundup (draft)
 
-据中国知识产权报报道，2024 年中国有 38 家企业的商标在海外被抢注。[源: 中国知识产权报]
+According to a Law360 article, the FTC fined the company $2 million in 2024. [src: Law360]
 
-被抢注集中在东南亚和欧洲。
+The order centered on deceptive advertising.
 
-商务部数据显示，2023 年中国对外直接投资达 1.7 万亿元人民币。
+SEC data shows the firm's revenue fell 12% the same year.
 
-这已经是全行业普遍现象，几乎每一家出海企业都踩过这个坑。[源: 某律所公众号]
+This is an industry-wide pattern — nearly every ad-tech vendor has faced it. [src: a marketing blog]

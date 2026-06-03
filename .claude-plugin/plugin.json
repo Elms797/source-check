@@ -1,8 +1,26 @@
 {
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "source-check",
+  "displayName": "Source-Check",
   "version": "1.1.0",
-  "description": "Audit a document for source-attribution problems — publisher mis-attribution, content mismatch, scope overshoot, single-source amplification, missing attestation. WebFetches every primary URL and WebSearch-backfills dead ones. Updatable tier table for legal / academic / journalism / government domains. No config, no setup, install-and-go.",
+  "description": "Audit a document for source-attribution problems — publisher mis-attribution, content mismatch, scope overshoot, single-source amplification, missing attestation. WebFetches every primary URL and WebSearch-backfills dead ones. Updatable tier table for legal / academic / journalism / government domains. No MCP server, no shell, read-only. No config, install-and-go.",
   "author": {
-    "name": "Lingchen Yu"
-  }
+    "name": "Lingchen Yu",
+    "url": "https://github.com/Elms797"
+  },
+  "homepage": "https://github.com/Elms797/source-check",
+  "repository": "https://github.com/Elms797/source-check",
+  "license": "MIT",
+  "keywords": [
+    "fact-check",
+    "citations",
+    "source-verification",
+    "provenance",
+    "tier",
+    "attribution",
+    "research",
+    "legal",
+    "provenance-tier",
+    "citation-audit"
+  ]
 }

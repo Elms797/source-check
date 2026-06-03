@@ -1,16 +1,16 @@
 # Source-Check Plugin
 
-Audit a document for source-attribution problems. Catches publisher mis-attribution (e.g., citing TMZ as a tier-1 government source, or 中国知识产权报 as primary when CTA is), source-content mismatch, scope overshoot, single-source amplification, and missing attestation.
+Audit a document for source-attribution problems. Catches publisher mis-attribution (e.g., citing TMZ as a tier-1 government source, or a trade-press article as primary when the underlying agency release is the real source), source-content mismatch, scope overshoot, single-source amplification, and missing attestation.
 
 ## What It Does
 
-Claude uses this skill when asked to fact-check, review citations, audit source rigor, or check a draft before publication. Built-in tier table covers legal / academic / journalism / government domains across English and Chinese sources.
+Claude uses this skill when asked to fact-check, review citations, audit source rigor, or check a draft before publication. Built-in tier table covers legal / academic / journalism / government domains.
 
 - 5 failure modes (publisher_authority / source_correspondence / scope_overshoot / single_source_amplification / missing_attestation)
-- WebFetches every primary URL — does not trust training data. **WebSearch-backfills dead URLs** (gov / court anti-bot blocks, where tier-1 primaries fail to fetch most often) so the highest-value sources still get checked instead of silently dropping to "manual"
-- Tier table lives in an updatable `tiers.md` (edit or override per deployment, no skill-logic change) — common publishers preloaded (NYT, FBI Vault, CTA, 最高人民法院, TMZ, 中国知识产权报, etc.), with a `last_reviewed` staleness check
+- WebFetches every primary URL — does not trust training data. **WebSearch-backfills dead URLs** (gov / court sources commonly block automated fetch) so high-value tier-1 sources still get checked instead of silently dropping to "manual"
+- Tier table lives in an updatable `tiers.md` (edit or override per deployment, no skill-logic change) — common publishers preloaded (NYT, Reuters, FBI Vault, SEC, Federal Register, Law360, TMZ, etc.), with a `last_reviewed` staleness check
 - No config to set up — `tiers.md` ships preloaded; edit it only when you want to refine
-- Use `--domain legal-zh-cn | legal-us | academic | journalism | government-docs` to bias the tier table; auto-infers from doc content if omitted
+- Use `--domain legal-us | academic | journalism | government-docs` to bias the tier table; auto-infers from doc content if omitted
 - `calibration/` ships a tiny recall + false-positive test set — a tier tool is only as good as its FP rate
 
 ## Usage
@@ -20,14 +20,33 @@ Claude uses this skill when asked to fact-check, review citations, audit source 
 "Audit the citations in this memo"
 "Check sources in research_monroe.md"
 "Review this article for tier mis-attributions"
-"/source-check:source-check --domain legal-zh-cn <file>"
+"/source-check:source-check --domain legal-us <file>"
 ```
 
 Output: per-finding audit with line numbers / severity / mode / suggested fix, plus a structured JSON file at `%TEMP%\{hash}_source_check.json` for downstream consumption.
 
+## Example
+
+Run on a draft that cites a tier-4 reproducer as if it were the primary source:
+
+```
+Source-check done · 3 findings · severity: critical=0 moderate=2 minor=1 · fetched=2 failed=1 backfilled=1 (anti_bot=1) · domain: legal-us
+
+[L7] [moderate] mode 1: publisher_authority
+  Claim: "A Law360 article says the SEC charged the firm with fraud"
+  Cited as: Law360 (tier 4) — but the SEC litigation release (tier 1) is the primary
+  Fix: cite the SEC release directly; Law360 as secondary commentary
+```
+
+A reproducible recall + false-positive pair lives in `calibration/`.
+
+## Safety & scope
+
+Pure skill (a prompt) — **no MCP server, no shell execution, no credential access.** It reads the document you point it at, WebFetches / WebSearches the public URLs you cited to verify them, and writes one JSON report to your temp directory. It does not modify your document, install anything, or reach any service beyond the URLs already in your draft.
+
 ## Why
 
-Generic fact-check tools (Perplexity, NotebookLM, Exa) treat citations as flat — every source equal. This skill enforces tier discipline: a 法条 PDF (tier 1) is not the same as a 律师 newsletter (tier 5); FBI Vault (tier 1) is not the same as TMZ (tier 5). Catches when a lower-tier source is being cited as a higher-tier one, the most common AI hallucination pattern in citation-heavy writing.
+Generic fact-check tools (Perplexity, NotebookLM, Exa) treat citations as flat — every source equal. This skill enforces tier discipline: a statute PDF (tier 1) is not the same as a law-firm newsletter (tier 5); FBI Vault (tier 1) is not the same as TMZ (tier 5). Catches when a lower-tier source is being cited as a higher-tier one, the most common AI hallucination pattern in citation-heavy writing.
 
 ## Changelog
 

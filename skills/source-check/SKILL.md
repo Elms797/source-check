@@ -18,8 +18,7 @@ Every finding MUST report `primary_url_fetched: yes | no | dead` — this is the
 
 The cited publisher is a tier-3/4/5 reproducer of a tier-1 primary. Common patterns:
 
-- **中文**: 中国知识产权报 / 法治日报 / 第一财经 / 浙江知识产权在线 cited as tier 1 — actual primary is industry association (CTA / 中华商标协会) or 部委公告 or 法院判决书 directly. Industry-association data (CTA reports, 商务部 statistics) routinely carried by 中国知识产权报 and mis-attributed.
-- **English**: TMZ / People magazine / National Enquirer / Rolling Stone / Variety cited as tier 1 — actual primary is FBI Vault (vault.fbi.gov), state coroner office, Federal Register, or SCOTUS opinion PDF.
+- **News / entertainment**: TMZ / People magazine / National Enquirer / Rolling Stone / Variety cited as tier 1 — actual primary is FBI Vault (vault.fbi.gov), state coroner office, Federal Register, or SCOTUS opinion PDF.
 - **Academic**: Wikipedia / Medium summary / Substack / news article cited as primary — actual primary is the peer-reviewed paper, the arXiv preprint, or the institutional dataset release.
 - **Government**: trade press / law firm client alert cited as primary — actual primary is the agency .gov page.
 
@@ -29,14 +28,14 @@ The cited publisher is a tier-3/4/5 reproducer of a tier-1 primary. Common patte
 
 WebFetch the URL, LLM-compare the cited sentence against the relevant passage. Severity:
 - **critical** — number / date / proper noun / case number directly wrong
-- **moderate** — scope shrinkage or expansion (e.g., "Chinese companies" when source says "CTA member companies")
+- **moderate** — scope shrinkage or expansion (e.g., "all customers" when source says "surveyed customers")
 - **minor** — wording differs but meaning preserved
 
-**Sub-type `value_discrepancy`**: document cites two sources with conflicting values for the same fact (e.g., "4436.68 万吨 [source A]" vs "4133.94 万吨 [source B]"). Surface both with their tiers — don't prescribe which is right.
+**Sub-type `value_discrepancy`**: document cites two sources with conflicting values for the same fact (e.g., "$4.4M [source A]" vs "$4.1M [source B]"). Surface both with their tiers — don't prescribe which is right.
 
 ### 3. scope_overshoot — sentence overshoots source scope
 
-Source said "CTA member companies", document says "Chinese companies". Source said "in California", document says "in the US". Source said "in 2024", document says "in recent years". Compare the sentence's quantifier / population / time-frame against the source's actual scope.
+Source said "surveyed customers", document says "all customers". Source said "in California", document says "in the US". Source said "in 2024", document says "in recent years". Compare the sentence's quantifier / population / time-frame against the source's actual scope.
 
 ### 4. single_source_amplification
 
@@ -50,13 +49,13 @@ Sentences with numbers / dates / proper nouns / case numbers / statute reference
 
 ## Tier table
 
-**Read `tiers.md` in this skill directory** for the publisher tier table — it lives there as a data file, not baked into this prompt. Why: tier is provenance, and provenance goes stale (publishers rename, new outlets appear). An external file is updatable + auditable + overridable per deployment without touching skill logic; it carries a `last_reviewed` date — if that date is > 6 months old, flag staleness to the user. If `tiers.md` is missing, degrade gracefully: infer from URL/domain (.gov / court / 官方公告 → tier 1; known wire / aggregator → 3; blog / self-media / tabloid → 5) and tell the user you are running without the table.
+**Read `tiers.md` in this skill directory** for the publisher tier table — it lives there as a data file, not baked into this prompt. Why: tier is provenance, and provenance goes stale (publishers rename, new outlets appear). An external file is updatable + auditable + overridable per deployment without touching skill logic; it carries a `last_reviewed` date — if that date is > 6 months old, flag staleness to the user. If `tiers.md` is missing, degrade gracefully: infer from URL/domain (.gov / court / agency release → tier 1; known wire / aggregator → 3; blog / self-media / tabloid → 5) and tell the user you are running without the table.
 
 Claude infers each cited publisher's tier from `tiers.md` + name + URL pattern.
 
 **Tier-shift warning**: tier-3/4/5 sources routinely *paraphrase* tier-1 primaries. Citing the paraphraser as primary is the most common mis-attribution pattern. When cited publisher is in tier ≥ 3, search for the underlying tier-1 source.
 
-**Domain bias via flag**: `--domain legal-zh-cn | legal-us | academic | journalism | government-docs` shifts the relative weight (e.g., legal-zh-cn promotes Chinese gov + court sources; academic promotes peer-reviewed). Omit to let Claude auto-infer from doc language + content.
+**Domain bias via flag**: `--domain legal-us | academic | journalism | government-docs` shifts the relative weight (e.g., government-docs promotes agency + court sources; academic promotes peer-reviewed). Omit to let Claude auto-infer from doc content.
 
 **Unknown publisher**: if Claude can't classify a cited publisher's tier from `tiers.md` + URL inspection, ask the user once. Don't silently default to a tier — and consider proposing a `tiers.md` addition so the next run knows it.
 
@@ -69,7 +68,7 @@ When `primary_url_fetched: dead`, **first attempt a WebSearch backfill** before 
 Then classify the original failure into `fetch_failure_sub_type` (this routes the manual step when backfill was inconclusive):
 
 - `anti_bot_403` — 403 to automated requests, URL likely live in browser. Route: backfill via search; else reviewer opens manually.
-- `paywalled_login` — 401 / login wall. Route: backfill via search; else institutional access, 馆际.
+- `paywalled_login` — 401 / login wall. Route: backfill via search; else institutional access, interlibrary loan.
 - `transient_exhausted` — 429/503/529/timeout, retried 3× with exponential backoff (5s/15s/45s). Route: retry later (no backfill — URL is fine).
 - `dns_fail` — domain doesn't resolve. Route: backfill via search + Wayback Machine.
 - `http_5xx` — server 5xx after retries (not 529). Route: backfill if persists; else wait.
@@ -117,7 +116,7 @@ Max 600 words. No preamble ("I will now check..."), no conclusion ("In summary..
 - **Don't trust training data** to confirm a citation. Fetch the URL.
 - **Tier is provenance, not vibes.** Don't promote a tier because the claim "seems right." Tier comes from the table + URL inspection.
 - **Conservative on mode 5.** Rhetorical sentences are not fact-bearing.
-- **Output in user's primary language.** Chinese for `legal-zh-cn` and Chinese docs; English otherwise.
+- **Output in English** — or match the document's primary language if it is not English.
 
 ## What this skill does NOT do
 
